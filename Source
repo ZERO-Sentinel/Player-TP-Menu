@@ -1,0 +1,242 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "GoToMenu"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.AnchorPoint = Vector2.new(0, 0)
+mainFrame.Position = UDim2.new(0.02, 0, 0.2, 0)
+mainFrame.Size = UDim2.new(0, 260, 0, 304)
+mainFrame.BackgroundColor3 = Color3.fromRGB(38, 38, 38)
+mainFrame.BorderSizePixel = 0
+mainFrame.ClipsDescendants = true
+mainFrame.Parent = screenGui
+
+local uiCorner = Instance.new("UICorner")
+uiCorner.CornerRadius = UDim.new(0, 10)
+uiCorner.Parent = mainFrame
+
+local titleBar = Instance.new("Frame")
+titleBar.Name = "TitleBar"
+titleBar.Size = UDim2.new(1, 0, 0, 40)
+titleBar.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+titleBar.BorderSizePixel = 0
+titleBar.Parent = mainFrame
+
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Name = "TitleLabel"
+titleLabel.Size = UDim2.new(1, 0, 1, 0)
+titleLabel.Position = UDim2.new(0, 0, 0, 0)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "GoTo Menu"
+titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleLabel.TextScaled = true
+titleLabel.TextXAlignment = Enum.TextXAlignment.Center
+titleLabel.Font = Enum.Font.GothamBold
+titleLabel.Parent = titleBar
+
+local buttonFrame = Instance.new("Frame")
+buttonFrame.Name = "ButtonFrame"
+buttonFrame.Size = UDim2.new(1, 0, 0, 90)
+buttonFrame.Position = UDim2.new(0, 0, 0, 40)
+buttonFrame.BackgroundTransparency = 1
+buttonFrame.Parent = mainFrame
+
+local gotoButton = Instance.new("TextButton")
+gotoButton.Name = "GoToButton"
+gotoButton.Size = UDim2.new(0.44, 0, 0, 40)
+gotoButton.Position = UDim2.new(0.04, 0, 0, 10)
+gotoButton.BackgroundColor3 = Color3.fromRGB(80, 80, 200)
+gotoButton.BorderSizePixel = 0
+gotoButton.Text = "GoTo"
+gotoButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+gotoButton.Font = Enum.Font.GothamBold
+gotoButton.TextSize = 16
+gotoButton.Parent = buttonFrame
+
+local closeButton = Instance.new("TextButton")
+closeButton.Name = "CloseButton"
+closeButton.Size = UDim2.new(0.44, 0, 0, 40)
+closeButton.Position = UDim2.new(0.52, 0, 0, 10)
+closeButton.BackgroundColor3 = Color3.fromRGB(200, 80, 80)
+closeButton.BorderSizePixel = 0
+closeButton.Text = "Close"
+closeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeButton.Font = Enum.Font.GothamBold
+closeButton.TextSize = 16
+closeButton.Parent = buttonFrame
+
+local listFrame = Instance.new("ScrollingFrame")
+listFrame.Name = "PlayerList"
+listFrame.Size = UDim2.new(1, 0, 1, -120)
+listFrame.Position = UDim2.new(0, 0, 0, 100)
+listFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+listFrame.BorderSizePixel = 0
+listFrame.ScrollBarThickness = 6
+listFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+listFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+listFrame.Parent = mainFrame
+
+local listCorner = Instance.new("UICorner")
+listCorner.CornerRadius = UDim.new(0, 8)
+listCorner.Parent = listFrame
+
+local gridLayout = Instance.new("UIGridLayout")
+gridLayout.CellSize = UDim2.new(1, 0, 0, 40)
+gridLayout.SortOrder = Enum.SortOrder.LayoutOrder
+gridLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+gridLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+gridLayout.CellPadding = UDim2.new(0, 0, 0, 4)
+gridLayout.Parent = listFrame
+
+local selectedPlayer = nil
+local selectedButton = nil
+local isOpen = true
+
+local function resetSelection()
+    if selectedButton then
+        selectedButton.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+        selectedButton = nil
+    end
+    selectedPlayer = nil
+end
+
+local function setSelected(button, target)
+    if selectedButton then
+        selectedButton.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+    end
+    selectedButton = button
+    selectedPlayer = target
+    if selectedButton then
+        selectedButton.BackgroundColor3 = Color3.fromRGB(80, 120, 240)
+    end
+end
+
+local function updatePlayerList()
+    for _, child in ipairs(listFrame:GetChildren()) do
+        if child:IsA("TextButton") then
+            child:Destroy()
+        end
+    end
+    for _, pl in ipairs(Players:GetPlayers()) do
+        if pl ~= player then
+            local row = Instance.new("TextButton")
+            row.Name = pl.Name .. "Button"
+            row.Size = UDim2.new(1, -10, 0, 36)
+            row.Position = UDim2.new(0, 5, 0, 0)
+            row.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+            row.BorderSizePixel = 0
+            row.AnchorPoint = Vector2.new(0, 0)
+            row.Text = pl.DisplayName .. " (" .. pl.Name .. ")"
+            row.TextColor3 = Color3.fromRGB(255, 255, 255)
+            row.Font = Enum.Font.Gotham
+            row.TextSize = 16
+            row.Parent = listFrame
+            row.MouseButton1Click:Connect(function()
+                setSelected(row, pl)
+            end)
+            row.TouchTap:Connect(function()
+                setSelected(row, pl)
+            end)
+        end
+    end
+end
+
+local function getRootPart(character)
+    return character:FindFirstChild("HumanoidRootPart")
+        or character:FindFirstChild("UpperTorso")
+        or character:FindFirstChild("LowerTorso")
+        or character:FindFirstChild("Torso")
+        or character:FindFirstChild("Head")
+end
+
+local function gotoTarget()
+    if not selectedPlayer or not selectedPlayer.Character or not player.Character then
+        return
+    end
+    local targetRoot = getRootPart(selectedPlayer.Character)
+    local currentRoot = getRootPart(player.Character)
+    if not targetRoot or not currentRoot then
+        return
+    end
+    currentRoot.CFrame = targetRoot.CFrame + targetRoot.CFrame.LookVector * 3
+    resetSelection()
+end
+
+gotoButton.MouseButton1Click:Connect(gotoTarget)
+gotoButton.TouchTap:Connect(gotoTarget)
+closeButton.MouseButton1Click:Connect(function()
+    if screenGui then
+        screenGui:Destroy()
+    end
+    if script then
+        script:Destroy()
+    end
+end)
+closeButton.TouchTap:Connect(function()
+    if screenGui then
+        screenGui:Destroy()
+    end
+    if script then
+        script:Destroy()
+    end
+end)
+
+local function addPlayer(pl)
+    updatePlayerList()
+end
+
+local function removePlayer(pl)
+    if selectedPlayer == pl then
+        resetSelection()
+    end
+    updatePlayerList()
+end
+
+Players.PlayerAdded:Connect(addPlayer)
+Players.PlayerRemoving:Connect(removePlayer)
+
+updatePlayerList()
+
+local dragging = false
+local dragStart = nil
+local startPos = nil
+
+local function updateDrag(input)
+    local delta = input.Position - dragStart
+    mainFrame.Position = UDim2.new(
+        math.clamp(startPos.X.Scale + delta.X / workspace.CurrentCamera.ViewportSize.X, 0, 1),
+        0,
+        math.clamp(startPos.Y.Scale + delta.Y / workspace.CurrentCamera.ViewportSize.Y, 0, 1),
+        0
+    )
+end
+
+titleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = mainFrame.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+titleBar.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        if dragging then
+            updateDrag(input)
+        end
+    end
+end)
+
+screenGui.DisplayOrder = 10
+listFrame.Visible = isOpen
